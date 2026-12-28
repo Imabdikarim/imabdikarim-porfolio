@@ -1,0 +1,288 @@
+/* Visual refresh, loaded after main.css */
+:root {
+  --bg: #f7faf8;
+  --panel: #eef4f0;
+  --card: #fff;
+  --ink: #0b1c14;
+  --muted: #52665b;
+  --line: #dbe6df;
+  --accent: #08744c;
+  --button: #0b3d2a;
+  --button-ink: #fff;
+}
+:root[data-theme="dark"] {
+  --bg: #06100c;
+  --panel: #0b1812;
+  --card: #0f2018;
+  --ink: #eef8f2;
+  --muted: #98b2a5;
+  --line: #1d3529;
+  --accent: #5cf0b0;
+  --button: #5cf0b0;
+  --button-ink: #04140d;
+}
+body {
+  font-family: Manrope, system-ui, sans-serif;
+}
+h1,
+h2,
+h3 {
+  font-family: "Space Grotesk", Manrope, sans-serif;
+  letter-spacing: -0.04em;
+}
+.site-header {
+  top: 10px;
+  width: min(1320px, calc(100% - 24px));
+  margin: 10px auto 0;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 70%, transparent);
+  backdrop-filter: blur(18px);
+}
+.nav-row {
+  width: calc(100% - 40px);
+  min-height: 64px;
+}
+.site-header:has(nav.open) {
+  border-radius: 24px;
+  overflow: visible;
+}
+.mono {
+  letter-spacing: 0;
+  font-family: Manrope, sans-serif;
+  font-weight: 600;
+  font-size: 14px;
+}
+.primary-button,
+.secondary-button,
+.chip,
+.search-inline,
+.small-tag {
+  border-radius: 999px;
+}
+.primary-button,
+.secondary-button {
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s;
+}
+.primary-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 34px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.secondary-button:hover {
+  transform: translateY(-2px);
+}
+.hero::before,
+.hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--accent) 22%, transparent),
+    transparent
+  );
+  animation: aurora 18s ease-in-out infinite alternate;
+}
+.hero::before {
+  top: -25vmax;
+  right: -10vmax;
+}
+.hero::after {
+  bottom: -35vmax;
+  left: -20vmax;
+  animation-delay: -9s;
+}
+@keyframes aurora {
+  to {
+    transform: translate(-8vw, 8vh) scale(1.15);
+  }
+}
+.hero h1 {
+  font-size: clamp(46px, 7.4vw, 108px);
+  line-height: 0.98;
+}
+.portrait {
+  position: relative;
+  justify-self: center;
+  width: min(320px, 100%);
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px 999px 28px 28px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 999px 999px 18px 18px;
+}
+.project-preview,
+.service {
+  border-radius: 24px;
+}
+.work-item,
+.service {
+  position: relative;
+  transition:
+    transform 0.25s,
+    border-color 0.25s;
+}
+.work-item:hover,
+.service:hover {
+  transform: translateY(-6px);
+}
+.project-preview::after,
+.service::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s;
+  background: radial-gradient(
+    320px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 18%, transparent),
+    transparent 70%
+  );
+}
+.work-item:hover .project-preview::after,
+.service:hover::after {
+  opacity: 1;
+}
+.service-grid {
+  border: 0;
+  gap: 18px;
+}
+.service {
+  border: 1px solid var(--line);
+  background: var(--card);
+  padding: 34px 28px;
+}
+.service:hover {
+  border-color: var(--accent);
+}
+.service svg {
+  color: var(--accent);
+  margin-bottom: 28px;
+}
+.band {
+  border-radius: 40px;
+  margin-inline: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero::before,
+  .hero::after {
+    animation: none;
+  }
+  .work-item,
+  .service,
+  .primary-button,
+  .secondary-button {
+    transition: none;
+  }
+}
+
+/* Glass layer */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -10%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 42% at 15% 22%, #2fe39a59, transparent 70%),
+    radial-gradient(36% 40% at 85% 30%, #2b9fe04d, transparent 70%),
+    radial-gradient(40% 44% at 55% 88%, #7c6cf040, transparent 70%);
+  animation: glassdrift 20s ease-in-out infinite alternate;
+}
+html {
+  background: var(--bg);
+}
+body {
+  background: transparent;
+  isolation: isolate;
+}
+@keyframes glassdrift {
+  to {
+    transform: translate(5%, -4%) scale(1.08);
+  }
+}
+.site-header,
+.service,
+.demo-panel,
+.value,
+.skill,
+.dialog,
+.project-preview,
+.about .group li,
+.about .trace,
+.steps li,
+.intro,
+.contact-detail {
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, #fff 11%, transparent),
+    color-mix(in srgb, var(--card) 35%, transparent)
+  ) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid color-mix(in srgb, #fff 18%, transparent) !important;
+  box-shadow:
+    inset 0 1px 0 #ffffff40,
+    0 20px 50px #00000030;
+}
+:root:not([data-theme="dark"])
+  :is(
+    .site-header,
+    .service,
+    .demo-panel,
+    .value,
+    .skill,
+    .dialog,
+    .project-preview,
+    .about .group li,
+    .about .trace,
+    .steps li,
+    .intro,
+    .contact-detail
+  ) {
+  background: #ffffff8c !important;
+  border-color: #ffffffd9 !important;
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 16px 40px #0b3d2a1a;
+}
+.intro,
+.value {
+  padding: 32px;
+  border-radius: 32px;
+}
+.band,
+.ticker {
+  background: color-mix(in srgb, var(--panel) 35%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.secondary-button,
+.chip,
+.icon-button,
+.search-inline {
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  body::before {
+    animation: none;
+  }
+}

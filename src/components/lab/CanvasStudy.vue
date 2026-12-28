@@ -1,0 +1,18 @@
+<script setup>
+import {ref,onMounted,onUnmounted,watch} from 'vue'
+const props=defineProps({mode:String})
+const canvas=ref(),speed=ref(1),density=ref(60),paused=ref(false),pointer={x:180,y:120,active:false};let raf,ctx,w=600,h=300,particles=[],observer,t=0,last=0,dirty=true
+function reset(){dirty=true;particles=Array.from({length:density.value},()=>({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,r:2+Math.random()*4}))}
+function resize(){const r=canvas.value.getBoundingClientRect(),d=Math.min(devicePixelRatio,2);w=r.width;h=r.height;canvas.value.width=w*d;canvas.value.height=h*d;ctx.setTransform(d,0,0,d,0,0);reset()}
+function move(e){const r=canvas.value.getBoundingClientRect();pointer.x=e.clientX-r.left;pointer.y=e.clientY-r.top;pointer.active=true}
+function draw(now){const dt=Math.min((now-last)/16.67||1,2);last=now;raf=requestAnimationFrame(draw);if(paused.value&&!dirty)return;dirty=false;t+=.015*speed.value*dt;ctx.fillStyle='#13251e';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#9de0b9';ctx.fillStyle='#baf3c8';
+if(props.mode==='particles'||props.mode==='gravity'){for(const p of particles){if(props.mode==='gravity')p.vy+=.045*dt;else if(pointer.active){const dx=pointer.x-p.x,dy=pointer.y-p.y,dist=Math.hypot(dx,dy);if(dist<100){p.vx-=dx*.0009;p.vy-=dy*.0009}}p.x+=p.vx*speed.value*dt;p.y+=p.vy*speed.value*dt;if(p.x<0||p.x>w){p.vx*=-1;p.x=Math.max(0,Math.min(w,p.x))}if(p.y<0||p.y>h){p.vy*=-.85;p.y=Math.max(0,Math.min(h,p.y))}p.vx=Math.max(-5,Math.min(5,p.vx));p.vy=Math.max(-5,Math.min(5,p.vy));ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fill()}if(props.mode==='particles'){for(let i=0;i<particles.length;i++)for(let j=i+1;j<particles.length;j++){const a=particles[i],b=particles[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<65){ctx.strokeStyle='rgba(157,224,185,'+(1-d/65)*.4+')';ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}}}
+else if(props.mode==='wave'){for(let j=0;j<Math.max(2,density.value/10);j++){ctx.beginPath();ctx.strokeStyle='hsla('+(140+j*9)+',70%,70%,.65)';for(let x=0;x<w;x+=3){const y=h/2+Math.sin(x*.018+t*3+j*.45)*(20+j*7);x===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke()}}
+else if(props.mode==='orbit'){for(let i=0;i<density.value/4;i++){const a=t*(1+i*.1)+i,r=12+i*Math.min(w,h)/density.value;ctx.beginPath();ctx.ellipse(w/2,h/2,r*1.4,r,.5,0,Math.PI*2);ctx.strokeStyle='#86ad9338';ctx.stroke();ctx.beginPath();ctx.arc(w/2+Math.cos(a)*r*1.4,h/2+Math.sin(a)*r,4,0,Math.PI*2);ctx.fill()}}
+else {for(let y=15;y<h;y+=Math.max(10,70-density.value/2))for(let x=15;x<w;x+=Math.max(10,70-density.value/2)){const a=Math.sin(x*.012+y*.017+t*4)*Math.PI;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.strokeStyle='hsl('+(150+Math.sin(a)*35)+',60%,70%)';ctx.strokeRect(-6,-6,12,12);ctx.restore()}}}
+onMounted(()=>{ctx=canvas.value.getContext('2d');observer=new ResizeObserver(resize);observer.observe(canvas.value);resize();paused.value=matchMedia('(prefers-reduced-motion: reduce)').matches;raf=requestAnimationFrame(draw)})
+onUnmounted(()=>{cancelAnimationFrame(raf);observer?.disconnect()})
+watch(density,reset)
+watch(speed,()=>dirty=true)
+</script>
+<template><div><canvas ref="canvas" class="study-canvas" @pointermove="move" @pointerleave="pointer.active=false" aria-label="Animated visual simulation"/><div class="controls"><label>Speed <input v-model.number="speed" type="range" min=".1" max="3" step=".1"/></label><label>Density <input v-model.number="density" type="range" min="10" max="100"/></label><button class="chip" @click="paused=!paused">{{paused?'Play':'Pause'}}</button><button class="chip" @click="reset">Reset</button></div></div></template>
